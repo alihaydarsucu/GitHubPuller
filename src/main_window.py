@@ -122,7 +122,7 @@ class MainWindow(Adw.ApplicationWindow):
         go_btn.connect("clicked", self._on_username_activate)
 
         self.search_entry = Gtk.SearchEntry()
-        self.search_entry.set_placeholder_text("Search repositories…")
+        self.search_entry.set_placeholder_text("Search repositories or URL…")
         self.search_entry.set_hexpand(True)
         self.search_entry.connect("search-changed", self._on_search)
 
@@ -442,7 +442,7 @@ class MainWindow(Adw.ApplicationWindow):
         while row:
             if hasattr(row, "item"):
                 # Check search filter
-                search_match = query in row.item.name.lower()
+                search_match = row.item.matches_query(query)
                 
                 # Check public/private filter  
                 type_match = True

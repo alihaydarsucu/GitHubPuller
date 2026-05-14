@@ -12,7 +12,7 @@ GTK4 + libadwaita application for cloning and updating multiple GitHub repositor
 ## Features
 
 - Built with GTK4 and libadwaita
-- Search repositories by name
+- Search repositories by name or URL
 - Choose a branch per repository
 - Supports private repositories with a GitHub token
 - Clones missing repositories and pulls existing ones
