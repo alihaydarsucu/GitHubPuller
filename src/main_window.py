@@ -296,6 +296,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.repo_items.append(item)
             row = self._make_repo_row(item)
             self.list_box.append(row)
+            # ActionRow is itself a Gtk.ListBoxRow, so keep a direct reference
+            item._row = row
 
         self._update_sel_label()
         self._toast(f"{len(repos)} repositories loaded")
@@ -437,23 +439,19 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _apply_filters(self):
         """Apply search and public/private filters"""
-        query = self.search_entry.get_text().lower()
-        row = self.list_box.get_first_child()
-        while row:
-            if hasattr(row, "item"):
-                # Check search filter
-                search_match = query in row.item.name.lower()
-                
-                # Check public/private filter  
-                type_match = True
-                if row.item.private and not self.show_private:
-                    type_match = False
-                elif not row.item.private and not self.show_public:
-                    type_match = False
-                
-                visible = search_match and type_match
-                row.set_visible(visible)
-            row = row.get_next_sibling()
+        query = self.search_entry.get_text().strip().lower()
+        for item in self.repo_items:
+            search_match = not query or query in item.name.lower()
+
+            if item.private:
+                type_match = self.show_private
+            else:
+                type_match = self.show_public
+
+            visible = search_match and type_match
+            item.visible = visible
+            if item._row is not None:
+                item._row.set_visible(visible)
 
     def _on_username_activate(self, *_):
         """Called when username changes"""
@@ -468,9 +466,11 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast("Please enter a valid username", error=True)
 
     def _select_all(self, val: bool):
-        """Select all/clear all"""
+        """Select all visible/clear all"""
         for item in self.repo_items:
-            if item._check_widget.get_visible():
+            # When selecting, only affect rows currently visible after filters.
+            # When clearing, reset every repository.
+            if not val or item.visible:
                 item._check_widget.set_active(val)
         self._update_sel_label()
 
