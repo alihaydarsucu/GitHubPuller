@@ -25,12 +25,12 @@ install:
 	@echo "🔧 Installing GitHub Puller (user space)..."
 	pip install --user .
 	@mkdir -p ~/.local/share/applications
-	@cp github-puller.desktop ~/.local/share/applications/
-	@chmod +x ~/.local/share/applications/github-puller.desktop
+	@cp io.github.alihaydarsucu.GitHubPuller.desktop ~/.local/share/applications/
+	@chmod +x ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
 	@mkdir -p ~/.local/share/icons/hicolor/scalable/apps
-	@cp icons/github-puller.svg ~/.local/share/icons/hicolor/scalable/apps/
+	@cp icons/io.github.alihaydarsucu.GitHubPuller.svg ~/.local/share/icons/hicolor/scalable/apps/
 	@mkdir -p ~/.local/share/metainfo
-	@cp github-puller.metainfo.xml ~/.local/share/metainfo/
+	@cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml ~/.local/share/metainfo/
 	@update-desktop-database ~/.local/share/applications 2>/dev/null || true
 	@gtk-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
 	@echo "✅ Installation completed!"
@@ -39,12 +39,12 @@ install-sys:
 	@echo "🔧 Installing GitHub Puller (system-wide)..."
 	sudo pip install .
 	@sudo mkdir -p /usr/share/applications
-	@sudo cp github-puller.desktop /usr/share/applications/
-	@sudo chmod +x /usr/share/applications/github-puller.desktop
+	@sudo cp io.github.alihaydarsucu.GitHubPuller.desktop /usr/share/applications/
+	@sudo chmod +x /usr/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
 	@sudo mkdir -p /usr/share/icons/hicolor/scalable/apps
-	@sudo cp icons/github-puller.svg /usr/share/icons/hicolor/scalable/apps/
+	@sudo cp icons/io.github.alihaydarsucu.GitHubPuller.svg /usr/share/icons/hicolor/scalable/apps/
 	@sudo mkdir -p /usr/share/metainfo
-	@sudo cp github-puller.metainfo.xml /usr/share/metainfo/
+	@sudo cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml /usr/share/metainfo/
 	@sudo update-desktop-database /usr/share/applications 2>/dev/null || true
 	@sudo gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 	@echo "✅ System installation completed!"
@@ -61,12 +61,12 @@ install-venv:
 	@echo 'exec ~/.local/share/github-puller-venv/bin/python3 -m src.app' >> ~/.local/bin/github-puller
 	@chmod +x ~/.local/bin/github-puller
 	@mkdir -p ~/.local/share/applications
-	@cp github-puller.desktop ~/.local/share/applications/
-	@chmod +x ~/.local/share/applications/github-puller.desktop
+	@cp io.github.alihaydarsucu.GitHubPuller.desktop ~/.local/share/applications/
+	@chmod +x ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
 	@mkdir -p ~/.local/share/icons/hicolor/scalable/apps
-	@cp icons/github-puller.svg ~/.local/share/icons/hicolor/scalable/apps/
+	@cp icons/io.github.alihaydarsucu.GitHubPuller.svg ~/.local/share/icons/hicolor/scalable/apps/
 	@mkdir -p ~/.local/share/metainfo
-	@cp github-puller.metainfo.xml ~/.local/share/metainfo/
+	@cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml ~/.local/share/metainfo/
 	@update-desktop-database ~/.local/share/applications 2>/dev/null || true
 	@gtk-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
 	@echo "✅ Virtual environment installation completed!"
@@ -76,9 +76,9 @@ install-venv:
 uninstall:
 	@echo "🗑️  Removing GitHub Puller..."
 	pip uninstall -y github-puller --break-system-packages || true
-	@rm -f ~/.local/share/applications/github-puller.desktop
-	@rm -f ~/.local/share/icons/hicolor/scalable/apps/github-puller.svg
-	@rm -f ~/.local/share/metainfo/github-puller.metainfo.xml
+	@rm -f ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
+	@rm -f ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg
+	@rm -f ~/.local/share/metainfo/io.github.alihaydarsucu.GitHubPuller.metainfo.xml
 	@rm -f ~/.local/bin/github-puller
 	@rm -rf ~/.local/share/github-puller-venv
 	@update-desktop-database ~/.local/share/applications 2>/dev/null || true
