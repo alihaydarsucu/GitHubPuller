@@ -44,11 +44,6 @@ curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/ins
 <details>
 <summary>Show alternative installation methods</summary>
 
-**Flathub (planned):**
-```bash
-flatpak install flathub io.github.alihaydarsucu.GitHubPuller
-```
-
 **Manual installation:**
 ```bash
 # 1. Install dependencies (Ubuntu/Debian)
