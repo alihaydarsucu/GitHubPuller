@@ -17,16 +17,23 @@ def api_get(path: str, token: str = "") -> list | dict:
 def fetch_all_repos(username: str, token: str = "") -> list:
     """Fetch all user repositories"""
     page, all_repos = 1, []
-    
-    # Use authenticated endpoint if token exists (includes private repos)
-    # Use public endpoint if no token  
+
+    # Default: public repositories of the requested user.
+    endpoint_base = f"/users/{username}/repos"
+
     if token:
-        # Authenticated user endpoint - private repolar dahil
-        endpoint_base = "/user/repos"
-    else:
-        # Public user endpoint - sadece public repolar
-        endpoint_base = f"/users/{username}/repos"
-    
+        # The authenticated /user/repos endpoint only returns the token
+        # owner's repositories (including private ones). Use it only when the
+        # requested username matches the token owner; otherwise we would show
+        # repositories from the wrong account.
+        try:
+            me = api_get("/user", token).get("login", "")
+        except Exception:
+            me = ""
+
+        if not username or not me or username.lower() == me.lower():
+            endpoint_base = "/user/repos"
+
     while True:
         data = api_get(f"{endpoint_base}?per_page=100&page={page}", token)
         if not data:
