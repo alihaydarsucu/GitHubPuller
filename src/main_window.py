@@ -459,14 +459,18 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_username_activate(self, *_):
         """Called when username changes"""
         new_username = self.username_entry.get_text().strip()
-        if new_username and new_username != self.username:
+        if not new_username:
+            self._toast("Please enter a valid username", error=True)
+            return
+
+        if new_username != self.username:
             self.username = new_username
             self.config.username = new_username  # Save to config
             self.title_widget.set_subtitle(f"@{self.username}")
             self.repo_items.clear()
-            self._load_repos()
-        elif not new_username:
-            self._toast("Please enter a valid username", error=True)
+
+        # Always reload, so the button also works as a retry.
+        self._load_repos()
 
     def _select_all(self, val: bool):
         """Select all visible/clear all"""
