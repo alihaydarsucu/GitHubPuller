@@ -320,7 +320,8 @@ class MainWindow(Adw.ApplicationWindow):
         row = Adw.ActionRow()
         
         # Repo name and owner
-        if item.owner != self.username:
+        same_owner = item.owner.lower() == self.username.strip().lower()
+        if not same_owner:
             # Show owner if different
             title = f"{item.owner}/{item.name}"
         else:
@@ -337,7 +338,7 @@ class MainWindow(Adw.ApplicationWindow):
             subtitle_parts.append("🌐 Public")
             
         # If different owner, also specify this
-        if item.owner != self.username:
+        if not same_owner:
             subtitle_parts.append(f"(Sahibi: @{item.owner})")
             
         row.set_subtitle(" ".join(subtitle_parts))
