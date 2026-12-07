@@ -36,3 +36,7 @@ def main():
     exit_status = app.run(sys.argv)
     print(f"Application finished with exit status: {exit_status}")
     return exit_status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
