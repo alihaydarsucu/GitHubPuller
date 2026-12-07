@@ -38,6 +38,12 @@ class Config:
             CONFIG_DIR.mkdir(parents=True, exist_ok=True)
             with open(CONFIG_FILE, 'w', encoding='utf-8') as f:
                 json.dump(self.data, f, indent=2, ensure_ascii=False)
+            # The config stores a personal access token; restrict access to it.
+            try:
+                os.chmod(CONFIG_DIR, 0o700)
+                os.chmod(CONFIG_FILE, 0o600)
+            except OSError:
+                pass
         except Exception as e:
             print(f"Config saving error: {e}")
     
