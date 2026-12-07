@@ -573,8 +573,11 @@ class MainWindow(Adw.ApplicationWindow):
         return git_path
 
     def _run(self, cmd):
-        """Execute git command"""
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        """Execute git command without interactive credential prompts."""
+        env = os.environ.copy()
+        # Never block a background thread waiting for a username/password.
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if r.returncode != 0:
             raise RuntimeError(r.stderr.strip() or f"Kod {r.returncode}")
 
