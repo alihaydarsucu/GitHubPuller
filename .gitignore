@@ -97,10 +97,6 @@ ipython_config.py
 # Pyenv
 .python-version
 
-# Flatpak build
-build-dir/
-.flatpak-builder/
-
 # Backup files
 *.bak
 *.backup
@@ -110,6 +106,3 @@ build-dir/
 .mypy_cache/
 .dmypy.json
 dmypy.json
-
-io.github.alihaydarsucu.GitHubPuller.json
-.gitignore

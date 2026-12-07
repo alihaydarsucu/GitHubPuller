@@ -108,7 +108,6 @@ clean:
 	@rm -rf __pycache__/
 	@rm -rf src/__pycache__/
 	@rm -rf .pytest_cache/
-	@rm -rf build-dir/
 	@find . -name "*.pyc" -delete
 	@find . -name "*.pyo" -delete
 	@echo "✅ Cleanup completed!"
