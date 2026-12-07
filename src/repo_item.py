@@ -14,12 +14,14 @@ class RepoItem(GObject.Object):
         self.private: bool = repo_data.get("private", False)
         self.default_branch: str = repo_data.get("default_branch", "main")
         self.selected: bool = False
+        self.visible: bool = True
         self.branches: list = []
         self.chosen_branch: str = self.default_branch
         self.branches_loaded: bool = False
         self.loading: bool = False
         
         # UI components (will be set by MainWindow)
+        self._row = None
         self._check_widget = None
         self._branch_combo = None
         self._branch_spinner = None
