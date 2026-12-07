@@ -46,5 +46,14 @@ def fetch_all_repos(username: str, token: str = "") -> list:
 
 def fetch_branches(username: str, repo: str, token: str = "") -> list:
     """Fetch repository branches"""
-    data = api_get(f"/repos/{username}/{repo}/branches?per_page=100", token)
-    return [b["name"] for b in data]
+    page, branches = 1, []
+    while True:
+        data = api_get(
+            f"/repos/{username}/{repo}/branches?per_page=100&page={page}",
+            token,
+        )
+        if not data:
+            break
+        branches.extend(b["name"] for b in data)
+        page += 1
+    return branches
