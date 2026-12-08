@@ -27,7 +27,7 @@ GitHub Puller is a small GTK4 and libadwaita app for Linux. Enter a GitHub usern
 
 - Lists repositories for any GitHub user.
 - Loads private repositories when you add a personal access token.
-- Search by name and filter by visibility.
+- Search by repository or owner, and filter by visibility.
 - Pick a branch for each repository before pulling.
 - Clones missing repositories and updates existing checkouts.
 - Remembers your username, token, and destination folder.
@@ -87,6 +87,8 @@ On distributions that mark Python as externally managed, use `make install-venv`
 5. Press **Pull selected**.
 
 GitHub Puller clones a repository when the destination folder does not contain a checkout, and runs `git pull` when it does.
+
+Repositories owned by the entered account are saved directly in the destination folder. Repositories from other owners are saved under a subfolder named after the owner, so repositories with the same name do not collide.
 
 ## Private repositories
 
