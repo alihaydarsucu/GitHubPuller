@@ -414,13 +414,16 @@ class MainWindow(Adw.ApplicationWindow):
     def _make_repo_row(self, item: RepoItem) -> Adw.ActionRow:
         row = Adw.ActionRow()
 
-        same_owner = item.owner.lower() == self.username.strip().lower()
-        row.set_title(item.name if same_owner else f"{item.owner}/{item.name}")
-        row.set_subtitle("Private" if item.private else "Public")
+        visibility = "Private" if item.private else "Public"
+        same_owner = self._is_own_repo(item)
+        row.set_title(item.name)
+        row.set_subtitle(
+            visibility if same_owner else f"{item.owner} · {visibility}"
+        )
 
         check = Gtk.CheckButton()
         check.set_valign(Gtk.Align.CENTER)
-        check.set_tooltip_text(f"Select {item.name}")
+        check.set_tooltip_text(f"Select {item.owner}/{item.name}")
         check.connect("toggled", self._on_check_toggled, item, row)
         row.add_prefix(check)
         item._check_widget = check
@@ -429,7 +432,7 @@ class MainWindow(Adw.ApplicationWindow):
         branch_combo.set_valign(Gtk.Align.CENTER)
         branch_combo.set_halign(Gtk.Align.END)
         branch_combo.set_visible(False)
-        branch_combo.set_tooltip_text(f"Branch for {item.name}")
+        branch_combo.set_tooltip_text(f"Branch for {item.owner}/{item.name}")
         branch_combo.connect("notify::selected", self._on_branch_changed, item)
         row.add_suffix(branch_combo)
         item._branch_combo = branch_combo
@@ -442,6 +445,19 @@ class MainWindow(Adw.ApplicationWindow):
 
         row.item = item
         return row
+
+    def _is_own_repo(self, item: RepoItem) -> bool:
+        return item.owner.strip().lower() == self.username.strip().lower()
+
+    def _repo_label(self, item: RepoItem) -> str:
+        if self._is_own_repo(item):
+            return item.name
+        return f"{item.owner}/{item.name}"
+
+    def _repo_destination(self, item: RepoItem) -> str:
+        if self._is_own_repo(item):
+            return os.path.join(self.target_dir, item.name)
+        return os.path.join(self.target_dir, item.owner, item.name)
 
     # -- Interaction --------------------------------------------------------
 
@@ -523,7 +539,11 @@ class MainWindow(Adw.ApplicationWindow):
         query = self.search_entry.get_text().strip().lower()
         visible_count = 0
         for item in self.repo_items:
-            search_match = not query or query in item.name.lower()
+            search_match = (
+                not query
+                or query in item.name.lower()
+                or query in item.owner.lower()
+            )
             type_match = (
                 self.show_private if item.private else self.show_public
             )
@@ -661,9 +681,10 @@ class MainWindow(Adw.ApplicationWindow):
         ok = fail = 0
 
         for index, item in enumerate(items):
+            label = self._repo_label(item)
             GLib.idle_add(
                 self.progress_bar.set_text,
-                f"{item.name}:{item.chosen_branch} ({index + 1}/{total})",
+                f"{label}:{item.chosen_branch} ({index + 1}/{total})",
             )
             GLib.idle_add(self.progress_bar.set_fraction, index / total)
 
@@ -673,8 +694,8 @@ class MainWindow(Adw.ApplicationWindow):
             else:
                 url = f"https://github.com/{item.owner}/{item.name}.git"
 
-            repo_dir = os.path.join(self.target_dir, item.name)
-            os.makedirs(self.target_dir, exist_ok=True)
+            repo_dir = self._repo_destination(item)
+            os.makedirs(os.path.dirname(repo_dir), exist_ok=True)
 
             try:
                 git_cmd = self._get_git_executable()
@@ -691,7 +712,7 @@ class MainWindow(Adw.ApplicationWindow):
                 ok += 1
             except Exception as error:
                 fail += 1
-                GLib.idle_add(self._toast, f"{item.name}: {error}", True)
+                GLib.idle_add(self._toast, f"{label}: {error}", True)
 
         GLib.idle_add(self._on_pull_done, ok, fail)
 
