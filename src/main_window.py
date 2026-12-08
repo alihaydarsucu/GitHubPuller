@@ -543,6 +543,8 @@ class MainWindow(Adw.ApplicationWindow):
         elif visible_count and current == "filtered":
             self.stack.set_visible_child_name("list")
 
+        self._update_selection_state()
+
     def _clear_filters(self):
         self.search_entry.set_text("")
         self.filter_buttons["all"].set_active(True)
@@ -592,9 +594,9 @@ class MainWindow(Adw.ApplicationWindow):
         enabled = count > 0 and not self.pull_running and not self.loading_repos
         self.pull_btn.set_sensitive(enabled)
 
-        has_repos = bool(self.repo_items)
-        self.select_all_btn.set_sensitive(has_repos)
-        self.clear_btn.set_sensitive(has_repos)
+        has_visible = any(item.visible for item in self.repo_items)
+        self.select_all_btn.set_sensitive(has_visible)
+        self.clear_btn.set_sensitive(count > 0)
 
     def _update_load_button(self):
         sensitive = (
