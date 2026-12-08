@@ -1,100 +1,120 @@
-<div align="center">
+<p align="center">
+  <img src="icons/io.github.alihaydarsucu.GitHubPuller.svg" alt="GitHub Puller" width="112">
+</p>
 
-<img src="icons/io.github.alihaydarsucu.GitHubPuller.svg" alt="GitHub Puller" width="150" height="150">
+<h1 align="center">GitHub Puller</h1>
 
-# GitHub Puller
+<p align="center">
+  Clone or update several GitHub repositories from one desktop window.
+</p>
 
-GTK4 + libadwaita application for cloning and updating multiple GitHub repositories.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#development">Development</a>
+</p>
 
-![Made with](https://skillicons.dev/icons?i=python,gtk,linux,git,github)
-</div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Images/GithubPuller_dark.png">
+    <img src="Images/GithubPuller_light.png" alt="GitHub Puller with six repositories loaded and two selected for pulling" width="720">
+  </picture>
+</p>
+
+GitHub Puller is a small GTK4 and libadwaita app for Linux. Enter a GitHub username, choose the repositories you need, and the app clones the missing ones or runs `git pull` in the existing checkouts.
 
 ## Features
 
-- Built with GTK4 and libadwaita
-- Search repositories by name
-- Choose a branch per repository
-- Supports private repositories with a GitHub token
-- Clones missing repositories and pulls existing ones
-- Processes repositories in parallel
-- Lets you choose and save a target directory
+- Lists repositories for any GitHub user.
+- Loads private repositories when you add a personal access token.
+- Search by name and filter by visibility.
+- Pick a branch for each repository before pulling.
+- Clones missing repositories and updates existing checkouts.
+- Remembers your username, token, and destination folder.
+- Follows your system light or dark theme.
 
-## Screenshots
+## Install
 
-<div align="center">
-
-| Light Mode | Dark Mode |
-|------------|-----------|
-| <img src="Images/GithubPuller_light.png" alt="GitHub Puller Light Mode" width="400"> | <img src="Images/GithubPuller_dark.png" alt="GitHub Puller Dark Mode" width="400"> |
-
-*Modern GTK4 + libadwaita interface with adaptive theming*
-
-</div>
-
-## Installation
-
-### Quick install
+GitHub Puller needs GTK 4.10+, libadwaita 1.5+, PyGObject, and git.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | bash
+# Debian 13+ / Ubuntu 24.04+
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-venv make git
 ```
 
-### Other options
+Install from source so the launcher, icon, and metadata are set up:
+
+```bash
+git clone https://github.com/alihaydarsucu/GitHubPuller.git
+cd GitHubPuller
+make install-venv
+```
+
+`make install-venv` creates a private virtual environment, installs the app, and adds `github-puller` to `~/.local/bin`. Make sure that directory is on your `PATH`.
+
+Start the app from your application menu or with:
+
+```bash
+github-puller
+```
+
+To remove it:
+
+```bash
+cd GitHubPuller
+make uninstall
+```
 
 <details>
-<summary>Show alternative installation methods</summary>
+<summary>Other installation options</summary>
 
-**Manual installation:**
+To install into your user Python environment instead of a virtual environment:
+
 ```bash
-# 1. Install dependencies (Ubuntu/Debian)
-sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-pip git
-
-# 2. Clone and install
-git clone https://github.com/alihaydarsucu/GitHubPuller.git
-cd GitHubPuller
-./install.sh
+make install
 ```
 
-**For developers:**
-```bash
-git clone https://github.com/alihaydarsucu/GitHubPuller.git
-cd GitHubPuller
-make dev
-```
+On distributions that mark Python as externally managed, use `make install-venv` instead.
 
 </details>
 
 ## Usage
 
-1. Start the app: `github-puller`
-2. Enter your GitHub username
-3. (Optional) Add a GitHub token in Settings for private repositories
-4. Select desired repositories
-5. Set a target directory (default: `~/Desktop/Projects`)
-6. Click **Pull Selected**
+1. Enter your GitHub username and press **Load**.
+2. Select the repositories you want to update.
+3. Choose a branch for each selected repository if you do not want its default branch.
+4. Choose a destination folder. The default is `~/Desktop/Projects`.
+5. Press **Pull selected**.
 
-## GitHub Token
+GitHub Puller clones a repository when the destination folder does not contain a checkout, and runs `git pull` when it does.
 
-To access private repositories:
-1. Go to GitHub → Settings → Developer settings → Personal access tokens
-2. Create a new token
-3. Give it `repo` permission
-4. Paste it into the app settings
+## Private repositories
+
+Create a personal access token on GitHub:
+
+1. Open [GitHub token settings](https://github.com/settings/tokens).
+2. Create a classic token with the `repo` scope, or a fine-grained token with read access to the repositories you need.
+3. Paste the token into **Settings → GitHub token**.
+
+The token is stored in `~/.config/github-puller/config.json` with user-only permissions.
 
 ## Development
 
 ```bash
 git clone https://github.com/alihaydarsucu/GitHubPuller.git
 cd GitHubPuller
-python3 -m venv venv
-source venv/bin/activate
-pip install -e .
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install -e .
+python main.py
 ```
+
+`make check-deps` verifies the GTK, libadwaita, and git dependencies.
 
 ## Contributing
 
-Pull requests are welcome. For larger changes, opening an issue first is helpful.
+Issues and pull requests are welcome. For larger changes, open an issue first so we can agree on the approach.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
