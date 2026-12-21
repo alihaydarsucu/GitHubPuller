@@ -7,7 +7,7 @@ name = "github-puller"
 version = "1.0.8"
 description = "Batch GitHub repository downloader application"
 readme = "README.md"
-license = {text = "MIT"}
+license = {file = "LICENSE"}
 authors = [
     {name = "Ali Haydar Sucu", email = "alihaydarsucu@gmail.com"}
 ]
@@ -18,7 +18,7 @@ keywords = ["github", "git", "clone", "repository", "batch", "GTK", "GNOME"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
+    "License :: Other/Proprietary License",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
