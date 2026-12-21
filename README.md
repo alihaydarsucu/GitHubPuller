@@ -119,4 +119,4 @@ Issues and pull requests are welcome. For larger changes, open an issue first so
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MITNC-1.0](LICENSE): MIT-style terms for everyone except Anthropic, PBC and its affiliates. This is a source-available license, not an OSI-approved open source license.
