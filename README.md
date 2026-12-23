@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://alihaydarsucu.github.io/GitHubPuller/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#usage">Usage</a> ·
   <a href="#development">Development</a>
@@ -17,7 +18,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Images/GithubPuller_dark.png">
-    <img src="Images/GithubPuller_light.png" alt="GitHub Puller with six repositories loaded and two selected for pulling" width="720">
+    <img src="Images/GithubPuller_light.png" alt="GitHub Puller with seven repositories loaded and three selected for pulling" width="720">
   </picture>
 </p>
 
@@ -39,10 +40,16 @@ GitHub Puller needs GTK 4.10+, libadwaita 1.5+, PyGObject, and git.
 
 ```bash
 # Debian 13+ / Ubuntu 24.04+
-sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-venv make git
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-venv make git curl
 ```
 
-Install from source so the launcher, icon, and metadata are set up:
+Install the latest release for your user:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | sh
+```
+
+Or install from a checkout:
 
 ```bash
 git clone https://github.com/alihaydarsucu/GitHubPuller.git
@@ -50,33 +57,15 @@ cd GitHubPuller
 make install-venv
 ```
 
-`make install-venv` creates a private virtual environment, installs the app, and adds `github-puller` to `~/.local/bin`. Make sure that directory is on your `PATH`.
+Both create a private virtual environment and add `github-puller` to `~/.local/bin`. Start the app from your application menu, or run `github-puller` if that directory is on your `PATH`.
 
-Start the app from your application menu or with:
-
-```bash
-github-puller
-```
-
-To remove it:
+To remove it, run `make uninstall` in a checkout, or:
 
 ```bash
-cd GitHubPuller
-make uninstall
+curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | sh -s -- --uninstall
 ```
 
-<details>
-<summary>Other installation options</summary>
-
-To install into your user Python environment instead of a virtual environment:
-
-```bash
-make install
-```
-
-On distributions that mark Python as externally managed, use `make install-venv` instead.
-
-</details>
+Your repositories and settings are kept.
 
 ## Usage
 
@@ -98,7 +87,7 @@ Create a personal access token on GitHub:
 2. Create a classic token with the `repo` scope, or a fine-grained token with read access to the repositories you need.
 3. Paste the token into **Settings → GitHub token**.
 
-The token is stored in `~/.config/github-puller/config.json` with user-only permissions.
+The token is stored in `~/.config/github-puller/config.json` with user-only permissions. It is passed to git as a request header and is not written into your checkouts.
 
 ## Development
 
@@ -111,7 +100,7 @@ python -m pip install -e .
 python main.py
 ```
 
-`make check-deps` verifies the GTK, libadwaita, and git dependencies.
+`make check-deps` verifies the GTK, libadwaita, and git dependencies. `make test` runs the tests. The website is the static page in `website/`.
 
 ## Contributing
 
