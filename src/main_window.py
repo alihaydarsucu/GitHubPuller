@@ -11,11 +11,10 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
 
+from . import __version__
 from .config import Config
 from .github_api import fetch_all_repos, fetch_branches, git_env
 from .repo_item import RepoItem
-
-APP_VERSION = "1.0.8"
 
 
 class _FallbackConfig:
@@ -769,7 +768,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         about_row = Adw.ActionRow(
             title="GitHub Puller",
-            subtitle=f"Version {APP_VERSION}",
+            subtitle=f"Version {__version__}",
         )
         about_row.add_prefix(Gtk.Image(icon_name="system-software-install-symbolic"))
         about_group.add(about_row)

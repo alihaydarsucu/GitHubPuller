@@ -5,6 +5,8 @@ import json
 import os
 import urllib.request
 
+from . import __version__
+
 GITHUB_API = "https://api.github.com"
 
 def api_get(path: str, token: str = "") -> list | dict:
@@ -12,7 +14,7 @@ def api_get(path: str, token: str = "") -> list | dict:
     url = GITHUB_API + path
     req = urllib.request.Request(url)
     req.add_header("Accept", "application/vnd.github+json")
-    req.add_header("User-Agent", "GithubPuller/1.0.8")
+    req.add_header("User-Agent", f"GitHubPuller/{__version__}")
     if token:
         req.add_header("Authorization", f"token {token}")
     with urllib.request.urlopen(req, timeout=15) as r:

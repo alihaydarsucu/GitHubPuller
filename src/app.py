@@ -13,29 +13,21 @@ class App(Adw.Application):
         super().__init__(application_id=APP_ID,
                          flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.connect("activate", self._on_activate)
-        print(f"App initialized with ID: {APP_ID}")
 
     def _on_activate(self, app):
-        print("App activation signal received")
         # Check if window is already open
         windows = self.get_windows()
         if windows:
-            print("Window already exists, bringing to front")
             windows[0].present()
             return
-            
-        print("Creating new window")
+
         win = MainWindow(app)
         win.present()
-        print("Window presented")
 
 def main():
-    """Ana uygulama fonksiyonu"""
-    print("Starting GitHub Puller application...")
+    """Run the application"""
     app = App()
-    exit_status = app.run(sys.argv)
-    print(f"Application finished with exit status: {exit_status}")
-    return exit_status
+    return app.run(sys.argv)
 
 
 if __name__ == "__main__":

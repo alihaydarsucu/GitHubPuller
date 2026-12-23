@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=45", "wheel"]
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "github-puller"
-version = "1.0.8"
-description = "Batch GitHub repository downloader application"
+dynamic = ["version"]
+description = "Clone or update several GitHub repositories from one window"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/alihaydarsucu/GitHubPuller"
+Homepage = "https://alihaydarsucu.github.io/GitHubPuller/"
 Repository = "https://github.com/alihaydarsucu/GitHubPuller"
 Issues = "https://github.com/alihaydarsucu/GitHubPuller/issues"
 
@@ -44,5 +44,5 @@ github-puller = "src.app:main"
 [tool.setuptools.packages.find]
 include = ["src*"]
 
-[tool.setuptools.package-data]
-"*" = ["*.txt", "*.md", "*.json"]
+[tool.setuptools.dynamic]
+version = {attr = "src.__version__"}
