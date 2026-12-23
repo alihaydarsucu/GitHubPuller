@@ -158,6 +158,17 @@ footer .wrap { border-top: 1px solid var(--deep-line); padding-block: 32px 48px;
 footer span { margin-right: auto; }
 footer a:hover { color: var(--on-deep); }
 
+/* Star request after copying the install command */
+.star-ask { width: min(440px, 100vw - 32px); padding: 32px; border: 0; border-radius: 16px; background: var(--pane); color: var(--text); box-shadow: 0 32px 64px -16px rgba(4, 18, 14, .55); }
+.star-ask::backdrop { background: rgba(6, 22, 17, .6); }
+.star-ask[open] { animation: rise .4s var(--out); }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+.star-ask h2 { font-size: 1.75rem; line-height: 1.15; }
+.star-ask p { margin: 12px 0 24px; color: var(--muted); }
+.star-ask div { display: flex; flex-wrap: wrap; gap: 8px; }
+.star-ask .quiet { min-height: 50px; padding: 0 20px; background: none; border: 0; border-radius: 12px; font-weight: 600; }
+.star-ask .quiet:hover { background: var(--row); }
+
 @media (max-width: 900px) {
   .intro, .window, .token, .install .wrap { grid-template-columns: minmax(0, 1fr); }
   .demo { grid-template-columns: minmax(0, 1fr); padding-bottom: 56px; }
@@ -271,7 +282,7 @@ footer a:hover { color: var(--on-deep); }
         <div>
           <h3 data-t="ins.b">Install GitHub Puller</h3>
           <p data-t="ins.b2">It installs for your user only and shows up in the application menu.</p>
-          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | sh</code><button type="button" data-copy></button></div>
+          <div class="cmd" id="install-cmd"><code>curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | sh</code><button type="button" data-copy></button></div>
         </div>
         <div>
           <h3 data-t="ins.c">Remove it</h3>
@@ -291,6 +302,15 @@ footer a:hover { color: var(--on-deep); }
     <a href="https://github.com/alihaydarsucu/GitHubPuller/blob/main/LICENSE" data-t="foot.license">License</a>
   </div>
 </footer>
+
+<dialog class="star-ask" id="star-ask" aria-labelledby="star-title">
+  <h2 id="star-title" data-t="star.title">Copied. Would you give us a star?</h2>
+  <p data-t="star.text">The install command is on your clipboard. If GitHub Puller turns out to be useful, a star on GitHub helps other people find it.</p>
+  <div>
+    <a class="btn" id="star-yes" href="https://github.com/alihaydarsucu/GitHubPuller" target="_blank" rel="noopener" data-t="star.yes">Open GitHub</a>
+    <button class="quiet" id="star-no" type="button" data-t="star.no">Not now</button>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -327,6 +347,9 @@ footer a:hover { color: var(--on-deep); }
       'ins.b': 'GitHub Puller’ı kur', 'ins.b2': 'Yalnızca senin kullanıcına kurulur ve uygulama menüsünde görünür.',
       'ins.c': 'Kaldır', 'ins.c2': 'Repoların ve ayarların olduğu yerde kalır.',
       'foot.releases': 'Sürüm notları', 'foot.issues': 'Sorun bildir', 'foot.license': 'Lisans',
+      'star.title': 'Kopyalandı. Bize bir yıldız verir misin?',
+      'star.text': 'Kurulum komutu panonda. GitHub Puller işine yararsa GitHub’da vereceğin bir yıldız, başkalarının da onu bulmasına yardım eder.',
+      'star.yes': 'GitHub’ı aç', 'star.no': 'Şimdi değil',
       shot: 'Yedi reponun listelendiği, üçünün seçili olduğu GitHub Puller penceresi'
     }
   };
@@ -425,10 +448,25 @@ footer a:hover { color: var(--on-deep); }
     b.onclick = function () {
       navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function () {
         b.textContent = t('copied');
+        if (b.parentNode.id === 'install-cmd') askForStar();
         setTimeout(function () { b.textContent = t('copy'); }, 1600);
       });
     };
   });
+
+  // Ask for a star once, after the install command has been copied.
+  var ask = $('star-ask'), asked = false;
+  try { asked = localStorage.getItem('ghp-star') === '1'; } catch (e) {}
+  function askForStar() {
+    if (asked) return;
+    asked = true; save('ghp-star', '1');
+    ask.showModal();
+  }
+  $('install-cmd').addEventListener('copy', askForStar);
+  $('star-yes').addEventListener('click', function () { ask.close(); });
+  $('star-no').addEventListener('click', function () { ask.close(); });
+  ask.addEventListener('click', function (e) { if (e.target === ask) ask.close(); });
+
   reset(); applyLang();
 })();
 </script>
