@@ -97,6 +97,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.toast_overlay.set_child(toolbar)
 
         header = Adw.HeaderBar()
+        header.add_css_class("main-header")
         self.title_widget = Adw.WindowTitle(
             title="GitHub Puller",
             subtitle=f"@{self.username}" if self.username else "No account selected",

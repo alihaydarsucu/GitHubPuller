@@ -3,6 +3,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio
+from . import palette
 from .main_window import MainWindow
 
 APP_ID = "io.github.alihaydarsucu.GitHubPuller"
@@ -21,6 +22,7 @@ class App(Adw.Application):
             windows[0].present()
             return
 
+        palette.install()
         win = MainWindow(app)
         win.present()
 
