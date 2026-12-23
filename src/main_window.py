@@ -64,7 +64,7 @@ class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app)
         self.set_title("GitHub Puller")
-        self.set_default_size(760, 720)
+        self.set_default_size(760, 770)
         self.set_size_request(520, 480)
 
         try:
@@ -177,9 +177,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.filter_box = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL,
-            spacing=0,
+            spacing=4,
         )
-        self.filter_box.add_css_class("linked")
         self.filter_buttons = {}
         first_filter = None
         filters = (("All", "all"), ("Public", "public"), ("Private", "private"))
@@ -349,6 +348,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.list_box = Gtk.ListBox()
         self.list_box.set_selection_mode(Gtk.SelectionMode.NONE)
         self.list_box.set_hexpand(True)
+        self.list_box.set_valign(Gtk.Align.START)
         self.list_box.add_css_class("boxed-list")
         self.list_box.set_margin_start(18)
         self.list_box.set_margin_end(18)
@@ -505,16 +505,9 @@ class MainWindow(Adw.ApplicationWindow):
             else item.branches[0]
         )
 
-        string_list = Gtk.StringList()
-        for branch in item.branches:
-            string_list.append(branch)
-        item._branch_combo.set_model(string_list)
-
-        index = (
-            item.branches.index(item.chosen_branch)
-            if item.chosen_branch in item.branches
-            else 0
-        )
+        # Setting the model selects row 0 and overwrites chosen_branch.
+        index = item.branches.index(item.chosen_branch)
+        item._branch_combo.set_model(Gtk.StringList.new(item.branches))
         item._branch_combo.set_selected(index)
         item._branch_combo.set_visible(item.selected)
 
@@ -770,7 +763,11 @@ class MainWindow(Adw.ApplicationWindow):
             title="GitHub Puller",
             subtitle=f"Version {__version__}",
         )
-        about_row.add_prefix(Gtk.Image(icon_name="system-software-install-symbolic"))
+        about_row.add_prefix(
+            Gtk.Image(
+                icon_name=self.get_application().get_application_id(), pixel_size=32
+            )
+        )
         about_group.add(about_row)
 
         dialog.present(self)
