@@ -1,123 +1,82 @@
-# GitHub Puller Makefile
+APP_ID := io.github.alihaydarsucu.GitHubPuller
+VENV := $(HOME)/.local/share/github-puller-venv
+LAUNCHER := $(HOME)/.local/bin/github-puller
+DATA := $(HOME)/.local/share
 
-.PHONY: help install install-sys install-venv uninstall clean run run-debug dev check-deps
+.PHONY: help install install-sys install-venv desktop-files uninstall dev run run-debug test check-deps clean
 
 help:
-	@echo "GitHub Puller - Makefile Commands"
-	@echo "================================"
+	@echo "Install"
+	@echo "  make install-venv  Install into a private virtual environment (recommended)"
+	@echo "  make install       Install with pip into your user environment"
+	@echo "  make install-sys   Install for all users (uses sudo)"
+	@echo "  make uninstall     Remove a user or virtual environment install"
 	@echo ""
-	@echo "🚀 Installation:"
-	@echo "  make install     - Install application (user space)"
-	@echo "  make install-sys - System-wide installation (requires sudo)"
-	@echo "  make install-venv - Safe installation with virtual environment"
-	@echo ""
-	@echo "🧪 Development:"
-	@echo "  make dev         - Prepare development environment"
-	@echo "  make run         - Run the application"
-	@echo "  make run-debug   - Run in debug mode"
-	@echo ""
-	@echo "🧹 Cleanup:"
-	@echo "  make clean       - Clean temporary files"
-	@echo "  make uninstall   - Remove application"
+	@echo "Develop"
+	@echo "  make check-deps    Check for GTK, libadwaita and git"
+	@echo "  make dev           Install in editable mode"
+	@echo "  make run           Run from this folder"
+	@echo "  make run-debug     Run with GLib debug messages"
+	@echo "  make test          Run the tests"
+	@echo "  make clean         Remove build files"
 
-# Installation
-install:
-	@echo "🔧 Installing GitHub Puller (user space)..."
+install-venv: check-deps
+	python3 -m venv --system-site-packages $(VENV)
+	$(VENV)/bin/pip install --quiet .
+	@mkdir -p $(dir $(LAUNCHER))
+	@printf '#!/bin/sh\nexec "%s" "$$@"\n' "$(VENV)/bin/github-puller" > $(LAUNCHER)
+	@chmod +x $(LAUNCHER)
+	@$(MAKE) --no-print-directory desktop-files
+	@echo "Installed. Start it from the application menu or run: github-puller"
+	@case ":$$PATH:" in *":$(HOME)/.local/bin:"*) ;; *) echo "Add ~/.local/bin to your PATH, then log in again." ;; esac
+
+install: check-deps
 	pip install --user .
-	@mkdir -p ~/.local/share/applications
-	@cp io.github.alihaydarsucu.GitHubPuller.desktop ~/.local/share/applications/
-	@chmod +x ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
-	@mkdir -p ~/.local/share/icons/hicolor/scalable/apps
-	@cp icons/io.github.alihaydarsucu.GitHubPuller.svg ~/.local/share/icons/hicolor/scalable/apps/
-	@mkdir -p ~/.local/share/metainfo
-	@cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml ~/.local/share/metainfo/
-	@update-desktop-database ~/.local/share/applications 2>/dev/null || true
-	@gtk-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
-	@echo "✅ Installation completed!"
+	@$(MAKE) --no-print-directory desktop-files
+	@echo "Installed."
 
-install-sys:
-	@echo "🔧 Installing GitHub Puller (system-wide)..."
+install-sys: check-deps
 	sudo pip install .
-	@sudo mkdir -p /usr/share/applications
-	@sudo cp io.github.alihaydarsucu.GitHubPuller.desktop /usr/share/applications/
-	@sudo chmod +x /usr/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
-	@sudo mkdir -p /usr/share/icons/hicolor/scalable/apps
-	@sudo cp icons/io.github.alihaydarsucu.GitHubPuller.svg /usr/share/icons/hicolor/scalable/apps/
-	@sudo mkdir -p /usr/share/metainfo
-	@sudo cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml /usr/share/metainfo/
-	@sudo update-desktop-database /usr/share/applications 2>/dev/null || true
-	@sudo gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
-	@echo "✅ System installation completed!"
+	@sudo $(MAKE) --no-print-directory desktop-files DATA=/usr/share
+	@echo "Installed for all users."
 
-# Safe installation with virtual environment
-install-venv:
-	@echo "🔧 Installing GitHub Puller (with venv)..."
-	@echo "📦 Creating virtual environment..."
-	python3 -m venv --system-site-packages ~/.local/share/github-puller-venv
-	@echo "📦 Installing package..."
-	~/.local/share/github-puller-venv/bin/pip install .
-	@mkdir -p ~/.local/bin
-	@echo '#!/bin/bash' > ~/.local/bin/github-puller
-	@echo 'exec ~/.local/share/github-puller-venv/bin/python3 -m src.app' >> ~/.local/bin/github-puller
-	@chmod +x ~/.local/bin/github-puller
-	@mkdir -p ~/.local/share/applications
-	@cp io.github.alihaydarsucu.GitHubPuller.desktop ~/.local/share/applications/
-	@chmod +x ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
-	@mkdir -p ~/.local/share/icons/hicolor/scalable/apps
-	@cp icons/io.github.alihaydarsucu.GitHubPuller.svg ~/.local/share/icons/hicolor/scalable/apps/
-	@mkdir -p ~/.local/share/metainfo
-	@cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml ~/.local/share/metainfo/
-	@update-desktop-database ~/.local/share/applications 2>/dev/null || true
-	@gtk-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
-	@echo "✅ Virtual environment installation completed!"
-	@echo "💡 Make sure ~/.local/bin is in your PATH"
+desktop-files:
+	@install -Dm644 $(APP_ID).desktop $(DATA)/applications/$(APP_ID).desktop
+	@install -Dm644 icons/$(APP_ID).svg $(DATA)/icons/hicolor/scalable/apps/$(APP_ID).svg
+	@install -Dm644 $(APP_ID).metainfo.xml $(DATA)/metainfo/$(APP_ID).metainfo.xml
+	@rm -f $(DATA)/icons/hicolor/*x*/apps/$(APP_ID).png # left by install.sh before 1.1.0
+	@update-desktop-database $(DATA)/applications 2>/dev/null || true
+	@gtk-update-icon-cache -f $(DATA)/icons/hicolor 2>/dev/null || true
 
-# Uninstallation
 uninstall:
-	@echo "🗑️  Removing GitHub Puller..."
-	pip uninstall -y github-puller --break-system-packages || true
-	@rm -f ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
-	@rm -f ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg
-	@rm -f ~/.local/share/metainfo/io.github.alihaydarsucu.GitHubPuller.metainfo.xml
-	@rm -f ~/.local/bin/github-puller
-	@rm -rf ~/.local/share/github-puller-venv
-	@update-desktop-database ~/.local/share/applications 2>/dev/null || true
-	@gtk-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
-	@echo "✅ GitHub Puller removed!"
+	@pip uninstall -y github-puller --break-system-packages 2>/dev/null || true
+	@rm -rf $(VENV)
+	@rm -f $(LAUNCHER)
+	@rm -f $(DATA)/applications/$(APP_ID).desktop
+	@rm -f $(DATA)/icons/hicolor/*/apps/$(APP_ID).svg $(DATA)/icons/hicolor/*/apps/$(APP_ID).png
+	@rm -f $(DATA)/metainfo/$(APP_ID).metainfo.xml
+	@update-desktop-database $(DATA)/applications 2>/dev/null || true
+	@gtk-update-icon-cache -f $(DATA)/icons/hicolor 2>/dev/null || true
+	@echo "Removed. Settings are still in ~/.config/github-puller."
 
-# Development
 dev:
-	@echo "🧪 Preparing development environment..."
 	pip install --user -e . --break-system-packages
-	@echo "✅ Development environment ready!"
 
 run:
-	@echo "🚀 Starting GitHub Puller..."
 	python3 main.py
 
 run-debug:
-	@echo "🐛 Starting GitHub Puller in debug mode..."
 	G_MESSAGES_DEBUG=all python3 main.py
 
-# Cleanup
-clean:
-	@echo "🧹 Cleaning up..."
-	@rm -rf build/
-	@rm -rf dist/
-	@rm -rf *.egg-info/
-	@rm -rf __pycache__/
-	@rm -rf src/__pycache__/
-	@rm -rf .pytest_cache/
-	@find . -name "*.pyc" -delete
-	@find . -name "*.pyo" -delete
-	@echo "✅ Cleanup completed!"
+test:
+	python3 -m unittest discover -s tests
 
-# Check dependencies
 check-deps:
-	@echo "📋 Checking system dependencies..."
-	@command -v python3 >/dev/null 2>&1 || { echo "❌ python3 not found!"; exit 1; }
-	@python3 -c "import gi" 2>/dev/null || { echo "❌ python3-gi not found!"; exit 1; }
-	@python3 -c "import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk" 2>/dev/null || { echo "❌ GTK4 not found!"; exit 1; }
-	@python3 -c "import gi; gi.require_version('Adw', '1'); from gi.repository import Adw" 2>/dev/null || { echo "❌ libadwaita not found!"; exit 1; }
-	@command -v git >/dev/null 2>&1 || { echo "❌ git not found!"; exit 1; }
-	@echo "✅ All dependencies are available!"
+	@command -v git >/dev/null || { echo "git is missing."; exit 1; }
+	@python3 -c "import gi" 2>/dev/null || { echo "PyGObject (python3-gi) is missing."; exit 1; }
+	@python3 -c "import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk" 2>/dev/null || { echo "GTK 4 (gir1.2-gtk-4.0) is missing."; exit 1; }
+	@python3 -c "import gi; gi.require_version('Adw', '1'); from gi.repository import Adw; assert Adw.MINOR_VERSION >= 5" 2>/dev/null || { echo "libadwaita 1.5 or newer (gir1.2-adw-1) is missing."; exit 1; }
+
+clean:
+	@rm -rf build dist *.egg-info .pytest_cache
+	@find . -name __pycache__ -type d -prune -exec rm -rf {} +

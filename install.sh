@@ -1,149 +1,32 @@
-#!/bin/bash
+#!/bin/sh
+# Installs GitHub Puller for the current user. Pass --uninstall to remove it.
+set -eu
 
-set -e
+VERSION=1.1.0
+URL="https://github.com/alihaydarsucu/GitHubPuller/archive/refs/tags/v$VERSION.tar.gz"
 
-echo "GitHub Puller installation"
-echo "======================================"
-
-# Root check
-if [[ $EUID -eq 0 ]]; then
-    echo "This script should not be run as root."
-    echo "Please run it as a normal user."
-   exit 1
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Run this as your normal user, not as root." >&2
+    exit 1
 fi
 
-# Check system dependencies
-echo "Checking system dependencies..."
-
-REQUIRED_PACKAGES=(
-    "python3-gi"
-    "python3-gi-cairo" 
-    "gir1.2-gtk-4.0"
-    "gir1.2-adw-1"
-    "gir1.2-soup-3.0"
-    "python3-pip"
-    "python3-setuptools"
-    "git"
-)
-
-MISSING_PACKAGES=()
-
-for package in "${REQUIRED_PACKAGES[@]}"; do
-    if ! dpkg -l "$package" >/dev/null 2>&1; then
-        MISSING_PACKAGES+=("$package")
-    fi
+for tool in curl tar make python3; do
+    command -v "$tool" >/dev/null || { echo "$tool is missing. Install it and try again." >&2; exit 1; }
 done
 
-if [ ${#MISSING_PACKAGES[@]} -ne 0 ]; then
-    echo "Missing packages:"
-    printf '   - %s\n' "${MISSING_PACKAGES[@]}"
-    echo ""
-    echo "To install missing packages, run:"
-    echo "   sudo apt update && sudo apt install ${MISSING_PACKAGES[*]}"
-    echo ""
-    read -p "Install them automatically now? (y/N): " -r
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
-        echo "Installing packages..."
-        sudo apt update
-        sudo apt install -y "${MISSING_PACKAGES[@]}"
-        echo "System dependencies installed."
-    else
-        echo "Installation cancelled. Please install required packages first."
-        exit 1
-    fi
-else
-    echo "All required system dependencies are available."
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+curl -fsSL "$URL" -o "$dir/source.tar.gz"
+tar -xzf "$dir/source.tar.gz" -C "$dir" --strip-components=1
+
+if [ "${1:-}" = "--uninstall" ]; then
+    make -s -C "$dir" uninstall
+    exit
 fi
 
-echo ""
-echo "Installing GitHub Puller..."
-
-# Create temporary directory
-TEMP_DIR=$(mktemp -d)
-cd "$TEMP_DIR"
-
-# Download and extract release
-echo "📥 Downloading GitHub Puller v1.0.8..."
-curl -fsSL https://github.com/alihaydarsucu/GitHubPuller/archive/v1.0.8.tar.gz | tar -xz
-cd GitHubPuller-1.0.8
-
-# Local installation - bypass system Python policies
-pip install --user . --break-system-packages
-
-# Copy desktop file
-mkdir -p ~/.local/share/applications
-cp io.github.alihaydarsucu.GitHubPuller.desktop ~/.local/share/applications/
-chmod +x ~/.local/share/applications/io.github.alihaydarsucu.GitHubPuller.desktop
-
-# Copy icon
-mkdir -p ~/.local/share/icons/hicolor/scalable/apps
-mkdir -p ~/.local/share/icons/hicolor/{48x48,64x64,128x128}/apps
-cp icons/io.github.alihaydarsucu.GitHubPuller.svg ~/.local/share/icons/hicolor/scalable/apps/
-
-# Create PNG versions for better compatibility
-if command -v convert >/dev/null 2>&1; then
-    convert ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg -resize 48x48 ~/.local/share/icons/hicolor/48x48/apps/io.github.alihaydarsucu.GitHubPuller.png
-    convert ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg -resize 64x64 ~/.local/share/icons/hicolor/64x64/apps/io.github.alihaydarsucu.GitHubPuller.png
-    convert ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg -resize 128x128 ~/.local/share/icons/hicolor/128x128/apps/io.github.alihaydarsucu.GitHubPuller.png
-    echo "Created PNG icons for compatibility."
-elif command -v inkscape >/dev/null 2>&1; then
-    inkscape ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg -o ~/.local/share/icons/hicolor/48x48/apps/io.github.alihaydarsucu.GitHubPuller.png -w 48 -h 48
-    inkscape ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg -o ~/.local/share/icons/hicolor/64x64/apps/io.github.alihaydarsucu.GitHubPuller.png -w 64 -h 64
-    inkscape ~/.local/share/icons/hicolor/scalable/apps/io.github.alihaydarsucu.GitHubPuller.svg -o ~/.local/share/icons/hicolor/128x128/apps/io.github.alihaydarsucu.GitHubPuller.png -w 128 -h 128
-    echo "Created PNG icons with Inkscape."
-else
-    echo "Installed SVG icon (ImageMagick or Inkscape can be used for PNG conversion)."
+if ! make -s -C "$dir" check-deps || ! python3 -c "import ensurepip" 2>/dev/null; then
+    echo "On Debian 13+ or Ubuntu 24.04+, install what is needed with:" >&2
+    echo "  sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-venv git" >&2
+    exit 1
 fi
-
-# Copy metainfo file
-mkdir -p ~/.local/share/metainfo
-cp io.github.alihaydarsucu.GitHubPuller.metainfo.xml ~/.local/share/metainfo/
-
-# Cleanup temporary directory
-cd ..
-rm -rf "$TEMP_DIR"
-
-# Update desktop database
-if command -v update-desktop-database >/dev/null 2>&1; then
-    update-desktop-database ~/.local/share/applications 2>/dev/null || true
-fi
-
-# Update icon cache (try multiple methods)
-if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-    gtk-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
-fi
-
-if command -v gtk4-update-icon-cache >/dev/null 2>&1; then
-    gtk4-update-icon-cache -f ~/.local/share/icons/hicolor 2>/dev/null || true
-fi
-
-# Update XDG mime database
-if command -v update-mime-database >/dev/null 2>&1; then
-    update-mime-database ~/.local/share/mime 2>/dev/null || true
-fi
-
-# Refresh GNOME desktop integration
-echo "Refreshing desktop integration..."
-if [ "$XDG_CURRENT_DESKTOP" = "GNOME" ]; then
-    echo "For immediate icon refresh in GNOME:"
-    echo "   - Press Alt+F2, type 'r', then press Enter"
-    echo "   - Or log out and log in again"
-fi
-
-# Add ~/.local/bin to PATH if not already present
-if ! echo "$PATH" | grep -q "$HOME/.local/bin"; then
-    echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-    echo "Added ~/.local/bin to PATH in ~/.bashrc."
-    echo "Run 'source ~/.bashrc' or restart the terminal to use 'github-puller'."
-fi
-
-echo ""
-echo "Installation completed."
-echo ""
-echo "You can launch the application:"
-echo "   • From application menu: 'GitHub Puller'"
-echo "   • Terminal: github-puller"
-echo "   • Alt+F2: github-puller"
-echo ""
-echo "To uninstall: pip uninstall github-puller"
-echo "More info: https://github.com/alihaydarsucu/GitHubPuller"
+make -s -C "$dir" install-venv
