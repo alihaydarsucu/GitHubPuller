@@ -43,10 +43,11 @@
   </provides>
 
   <releases>
-    <release version="1.1.0" date="2026-12-23">
+    <release version="1.1.0" date="2026-12-24">
       <description>
         <p>A redesigned window, a new icon, and fixes to loading and pulling:</p>
         <ul>
+          <li>New colors that match the icon, in light and dark</li>
           <li>Rebuilt the main window, with proper loading, empty and error pages</li>
           <li>Repositories from other owners show the owner and are saved in a folder named after it</li>
           <li>The access token is no longer written into each checkout</li>
