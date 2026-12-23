@@ -4,48 +4,58 @@
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <name>GitHub Puller</name>
-  <summary>Batch pull GitHub repositories</summary>
+  <summary>Clone or update several GitHub repositories at once</summary>
   <description>
     <p>
-      GitHub Puller is a desktop application for cloning and updating multiple GitHub repositories.
-      It is built with GTK4 and libadwaita.
+      Enter a GitHub username, tick the repositories you need, and GitHub Puller
+      clones the missing ones and runs git pull in the checkouts you already have.
     </p>
-    <p>Features:</p>
     <ul>
-      <li>GTK4 + libadwaita interface</li>
-      <li>Repository search and filtering</li>
-      <li>Branch selection per repository</li>
-      <li>Private repository support (with GitHub token)</li>
-      <li>Clone or pull depending on repository state</li>
-      <li>Parallel processing for selected repositories</li>
-      <li>Saved target directory</li>
+      <li>Search repositories and filter them by visibility</li>
+      <li>Pick a branch for each repository</li>
+      <li>Load private repositories with a personal access token</li>
+      <li>Keep repositories from other owners in their own folder</li>
+      <li>Follow the system light or dark style</li>
     </ul>
   </description>
-  
+
   <icon type="stock">io.github.alihaydarsucu.GitHubPuller</icon>
-  
+
   <launchable type="desktop-id">io.github.alihaydarsucu.GitHubPuller.desktop</launchable>
-  
+
   <screenshots>
     <screenshot type="default">
-      <caption>GitHub Puller - Light theme</caption>
+      <caption>The repository list in the light style</caption>
       <image>https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/Images/GithubPuller_light.png</image>
     </screenshot>
     <screenshot>
-      <caption>GitHub Puller - Dark theme</caption>
+      <caption>The repository list in the dark style</caption>
       <image>https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/Images/GithubPuller_dark.png</image>
     </screenshot>
   </screenshots>
-  
-  <url type="homepage">https://github.com/alihaydarsucu/GitHubPuller</url>
+
+  <url type="homepage">https://alihaydarsucu.github.io/GitHubPuller/</url>
   <url type="bugtracker">https://github.com/alihaydarsucu/GitHubPuller/issues</url>
   <url type="vcs-browser">https://github.com/alihaydarsucu/GitHubPuller</url>
-  
+
   <provides>
     <binary>github-puller</binary>
   </provides>
-  
+
   <releases>
+    <release version="1.1.0" date="2026-12-23">
+      <description>
+        <p>A redesigned window, a new icon, and fixes to loading and pulling:</p>
+        <ul>
+          <li>Rebuilt the main window, with proper loading, empty and error pages</li>
+          <li>Repositories from other owners show the owner and are saved in a folder named after it</li>
+          <li>The access token is no longer written into each checkout</li>
+          <li>All branches are listed, not just the first page</li>
+          <li>Select all only affects the repositories you can see</li>
+          <li>Pulling no longer hangs when git asks for a password</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.8" date="2026-03-08">
       <description>
         <p>Packaging fixes:</p>
@@ -88,15 +98,15 @@
       </description>
     </release>
   </releases>
-  
+
   <developer_name>Ali Haydar Sucu</developer_name>
   <update_contact>alihaydarsucu@gmail.com</update_contact>
-  
+
   <categories>
     <category>Development</category>
     <category>RevisionControl</category>
   </categories>
-  
+
   <keywords>
     <keyword>git</keyword>
     <keyword>github</keyword>
@@ -104,6 +114,6 @@
     <keyword>pull</keyword>
     <keyword>repository</keyword>
   </keywords>
-  
+
   <content_rating type="oars-1.1"/>
 </component>

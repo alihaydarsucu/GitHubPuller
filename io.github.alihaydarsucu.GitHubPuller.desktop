@@ -1,7 +1,6 @@
 [Desktop Entry]
 Name=GitHub Puller
-Comment=GitHub repositories bulk downloader
-
+Comment=Clone or update several GitHub repositories at once
 Exec=github-puller
 Icon=io.github.alihaydarsucu.GitHubPuller
 Terminal=false
