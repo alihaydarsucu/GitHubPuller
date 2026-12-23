@@ -12,7 +12,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
 
 from .config import Config
-from .github_api import fetch_all_repos, fetch_branches
+from .github_api import fetch_all_repos, fetch_branches, git_env
 from .repo_item import RepoItem
 
 APP_VERSION = "1.0.8"
@@ -241,7 +241,9 @@ class MainWindow(Adw.ApplicationWindow):
         dest_list.set_selection_mode(Gtk.SelectionMode.NONE)
         dest_list.add_css_class("boxed-list")
 
-        self.dest_row = Adw.ActionRow(title="Save to", subtitle=self.target_dir)
+        self.dest_row = Adw.ActionRow(
+            title="Save to", subtitle=self.target_dir, use_markup=False
+        )
         self.dest_row.set_activatable(True)
         self.dest_row.set_tooltip_text("Choose destination folder")
         self.dest_row.add_prefix(Gtk.Image(icon_name="folder-symbolic"))
@@ -688,16 +690,11 @@ class MainWindow(Adw.ApplicationWindow):
             )
             GLib.idle_add(self.progress_bar.set_fraction, index / total)
 
-            token = self.token_val
-            if token:
-                url = f"https://{token}@github.com/{item.owner}/{item.name}.git"
-            else:
-                url = f"https://github.com/{item.owner}/{item.name}.git"
-
+            url = f"https://github.com/{item.owner}/{item.name}.git"
             repo_dir = self._repo_destination(item)
-            os.makedirs(os.path.dirname(repo_dir), exist_ok=True)
 
             try:
+                os.makedirs(os.path.dirname(repo_dir), exist_ok=True)
                 git_cmd = self._get_git_executable()
                 if os.path.isdir(os.path.join(repo_dir, ".git")):
                     self._run([git_cmd, "-C", repo_dir, "fetch", "--all"])
@@ -723,9 +720,9 @@ class MainWindow(Adw.ApplicationWindow):
         return git_path
 
     def _run(self, command):
-        env = os.environ.copy()
-        env["GIT_TERMINAL_PROMPT"] = "0"
-        result = subprocess.run(command, capture_output=True, text=True, env=env)
+        result = subprocess.run(
+            command, capture_output=True, text=True, env=git_env(self.token_val)
+        )
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or f"Exit code {result.returncode}")
 
@@ -795,6 +792,7 @@ class MainWindow(Adw.ApplicationWindow):
     # -- Notifications ------------------------------------------------------
 
     def _toast(self, message: str, error: bool = False):
-        toast = Adw.Toast(title=message)
+        # Git errors and paths may contain "<" or "&".
+        toast = Adw.Toast(title=message, use_markup=False)
         toast.set_timeout(3)
         self.toast_overlay.add_toast(toast)

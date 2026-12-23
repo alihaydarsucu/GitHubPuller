@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-import urllib.request
+import base64
 import json
+import os
+import urllib.request
 
 GITHUB_API = "https://api.github.com"
 
@@ -57,3 +59,19 @@ def fetch_branches(username: str, repo: str, token: str = "") -> list:
         branches.extend(b["name"] for b in data)
         page += 1
     return branches
+
+def git_env(token: str = "") -> dict:
+    """Environment for git: no prompts, and the token sent as a header.
+
+    Passing the token this way keeps it out of the clone URL, which git would
+    otherwise save in the checkout's .git/config, and out of the process list.
+    """
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    if token:
+        index = int(env.get("GIT_CONFIG_COUNT") or 0)
+        credentials = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+        env["GIT_CONFIG_COUNT"] = str(index + 1)
+        env[f"GIT_CONFIG_KEY_{index}"] = "http.https://github.com/.extraheader"
+        env[f"GIT_CONFIG_VALUE_{index}"] = f"Authorization: Basic {credentials}"
+    return env
