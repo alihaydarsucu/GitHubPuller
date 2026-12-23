@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Puller: clone and update your repositories together</title>
+<meta name="description" content="A small Linux desktop app that clones or updates several GitHub repositories at once. Enter a username, tick the ones you need, pull.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://alihaydarsucu.github.io/GitHubPuller/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="GitHub Puller">
+<meta property="og:description" content="Clone or update several GitHub repositories from one window. For Linux.">
+<meta property="og:image" content="https://alihaydarsucu.github.io/GitHubPuller/assets/og.png">
+<meta property="og:url" content="https://alihaydarsucu.github.io/GitHubPuller/">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Set theme and language before first paint to avoid a flash.
+  (function () {
+    var t = null, l = null;
+    try { t = localStorage.getItem('ghp-theme'); l = localStorage.getItem('ghp-lang'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (l !== 'tr' && l !== 'en') l = (navigator.language || 'en').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.lang = l;
+  })();
+</script>
+<style>
+@font-face { font-family: Gabarito; font-weight: 400 900; font-display: swap; src: url(assets/fonts/gabarito-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: Gabarito; font-weight: 400 900; font-display: swap; src: url(assets/fonts/gabarito-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url(assets/fonts/hanken-grotesk-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url(assets/fonts/hanken-grotesk-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+:root {
+  --ground: #eff4f1; --text: #12312b; --muted: #47625b; --line: #c9d6d0;
+  --field: #f7b91c; --on-field: #12312b; --field-muted: #473f16;
+  --pane: #ffffff; --row: #edf3f0;
+  --action: #12312b; --on-action: #ffffff; --action-hover: #1d4a41;
+  --deep: #12312b; --on-deep: #eef5f1; --deep-muted: #a9c2b9; --deep-pane: #0b221d; --deep-line: #2c5148;
+  --mark: #f7b91c; --focus: #12312b;
+  --display: Gabarito, system-ui, sans-serif;
+  --body: "Hanken Grotesk", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+[data-theme="dark"] {
+  --ground: #0b1b17; --text: #e8f1ed; --muted: #a3bab2; --line: #24423a;
+  --field: #12463b; --on-field: #f3f8f5; --field-muted: #bcd3ca;
+  --pane: #0b1f1a; --row: #14322b;
+  --action: #f7b91c; --on-action: #12312b; --action-hover: #ffcb47;
+  --deep: #102a24; --deep-pane: #081713; --focus: #f7b91c;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: var(--muted) var(--ground); }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 1.0625rem/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+::selection { background: #12312b; color: #f7b91c; }
+[data-theme="dark"] ::selection { background: #f7b91c; color: #12312b; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6.6vw, 5.5rem); line-height: .98; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); }
+h3 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -.01em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .08em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg { display: block; }
+.wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Header and hero share one field of colour */
+.top { background: var(--field); color: var(--on-field); }
+header { display: flex; align-items: center; gap: 8px 28px; padding-block: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 1.25rem/1 var(--display); text-decoration: none; margin-right: auto; }
+.brand svg { width: 30px; height: 30px; }
+header nav { display: flex; gap: 28px; }
+header nav a { font-weight: 600; text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+.tools { display: flex; gap: 4px; }
+.tools button { min-width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 10px; font-weight: 600; }
+.tools button:hover { background: color-mix(in srgb, var(--on-field) 12%, transparent); }
+.tools svg { width: 20px; height: 20px; }
+.sun, [data-theme="dark"] .moon { display: none; }
+[data-theme="dark"] .sun { display: block; }
+
+.intro { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px 64px; align-items: end; padding-block: 44px 48px; }
+.intro p { font-size: 1.1875rem; line-height: 1.5; color: var(--field-muted); max-width: 44ch; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; border: 0; border-radius: 12px; background: var(--action); color: var(--on-action); font: 600 1.0625rem/1 var(--body); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+.btn:hover { background: var(--action-hover); }
+.btn:disabled { opacity: .45; cursor: default; background: var(--action); }
+.cta a:not(.btn) { font-weight: 600; }
+
+/* Demo: rows on the left, lines that merge like the logo, a folder on the right */
+.demo { display: grid; grid-template-columns: minmax(0, 1.25fr) 168px minmax(0, 1fr); padding-bottom: 72px; --rh: 56px; }
+.pane { background: var(--pane); color: var(--text); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.pane-head { height: 56px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.pane-foot { margin-top: auto; padding: 12px 20px; min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows label { display: flex; align-items: center; gap: 14px; height: var(--rh); padding: 0 20px; cursor: pointer; }
+.rows label:hover { background: var(--row); }
+.rows input { appearance: none; width: 22px; height: 22px; margin: 0; flex: none; border: 2px solid var(--muted); border-radius: 6px; display: grid; place-items: center; cursor: pointer; }
+.rows input::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #12312b; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); opacity: 0; }
+.rows input:checked { background: #f7b91c; border-color: #f7b91c; }
+.rows input:checked::after { opacity: 1; }
+.rows b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rows b i { font-style: normal; font-weight: 400; color: var(--muted); }
+.rows small { margin-left: auto; font-size: .875rem; color: var(--muted); white-space: nowrap; }
+.wires { margin-top: 57px; height: calc(var(--rh) * 6); overflow: visible; width: 100%; }
+.wires path, .wires circle { transition: opacity .3s; }
+.wires .w { fill: none; stroke: var(--wire); stroke-width: 5; stroke-linecap: round; opacity: .2; }
+.wires .n { fill: var(--wire); opacity: .2; }
+.wires .on { opacity: 1; }
+.wires .run { fill: none; stroke: var(--field); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 26 400; stroke-dashoffset: 26; opacity: 0; }
+.wires .run.go { opacity: 1; animation: run .55s linear; }
+@keyframes run { to { stroke-dashoffset: -190; } }
+.top { --wire: #12312b; }
+[data-theme="dark"] .top { --wire: #f7b91c; }
+.tree { list-style: none; margin: 0; padding: 14px 20px; font: 400 .9375rem/1 var(--mono); }
+.tree li { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.tree li.sub { padding-left: 26px; }
+.tree li.sub2 { padding-left: 52px; }
+.tree svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.tree em { margin-left: auto; font: 600 .875rem/1 var(--body); }
+.tree .new svg, .tree .done svg { color: var(--text); }
+.tree .new, .tree .done { animation: land .6s var(--out); }
+@keyframes land { from { background: #f7b91c55; clip-path: inset(0 100% 0 0); } }
+
+section { padding-block: 104px; }
+.window { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px 72px; align-items: center; }
+.window img { width: 100%; height: auto; border-radius: 15px; box-shadow: 0 24px 48px -20px rgba(8, 30, 24, .4), 0 2px 6px rgba(8, 30, 24, .12); }
+.d, [data-theme="dark"] .l { display: none; }
+[data-theme="dark"] .d { display: block; }
+.window dl { margin: 32px 0 0; }
+.window dl > div { padding-block: 18px; border-top: 1px solid var(--line); }
+dt { font: 700 1.25rem/1.25 var(--display); }
+dd { margin: 4px 0 0; color: var(--muted); max-width: 52ch; }
+code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+
+.token { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px 72px; }
+.token div { display: grid; gap: 16px; max-width: 62ch; font-size: 1.125rem; }
+
+.install { background: var(--deep); color: var(--on-deep); --focus: #f7b91c; }
+.install .wrap { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px 72px; }
+.install p { color: var(--deep-muted); }
+.install .say { display: grid; gap: 16px; align-content: start; }
+.install .say a { color: var(--on-deep); }
+.steps { display: grid; gap: 32px; min-width: 0; }
+.steps p { margin-top: 4px; }
+.cmd { margin-top: 12px; display: flex; align-items: center; gap: 12px; background: var(--deep-pane); border-radius: 12px; padding: 8px 8px 8px 20px; }
+.cmd code { flex: 1; min-width: 0; padding-block: 8px; line-height: 1.6; color: var(--on-deep); }
+.cmd button { flex: none; min-width: 84px; height: 44px; border: 0; border-radius: 8px; background: #f7b91c; color: #12312b; font-weight: 600; }
+.cmd button:hover { background: #ffcb47; }
+
+footer { background: var(--deep); color: var(--deep-muted); --focus: #f7b91c; }
+footer .wrap { border-top: 1px solid var(--deep-line); padding-block: 32px 48px; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+footer span { margin-right: auto; }
+footer a:hover { color: var(--on-deep); }
+
+@media (max-width: 900px) {
+  .intro, .window, .token, .install .wrap { grid-template-columns: minmax(0, 1fr); }
+  .demo { grid-template-columns: minmax(0, 1fr); padding-bottom: 56px; }
+  .wires { display: none; }
+  .pane + .wires + .pane { margin-top: 12px; }
+  section { padding-block: 72px; }
+}
+@media (max-width: 620px) {
+  .wrap { width: calc(100% - 32px); }
+  .pane-foot:has(.btn) { flex-direction: column; align-items: stretch; }
+  header { gap: 4px 16px; padding-block: 12px; }
+  header nav { display: none; }
+  .intro { padding-block: 28px 32px; }
+  .cmd { flex-direction: column; align-items: stretch; padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <header class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="22 20 84 80" aria-hidden="true"><path d="M64 34V92M34 62L64 92L94 62" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><circle cx="64" cy="34" r="12"/><circle cx="34" cy="60" r="12"/><circle cx="94" cy="60" r="12"/></g></svg>
+      GitHub Puller
+    </a>
+    <nav>
+      <a href="#window" data-t="nav.window">The app</a>
+      <a href="#private" data-t="nav.private">Private repositories</a>
+      <a href="#install" data-t="nav.install">Install</a>
+    </nav>
+    <div class="tools">
+      <button id="lang" type="button"></button>
+      <button id="theme" type="button" data-label="theme" aria-label="Switch between light and dark">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrap intro">
+    <h1 data-t="hero.title">Pull all your repositories in one go.</h1>
+    <div>
+      <p data-t="hero.lead">GitHub Puller is a small Linux desktop app. Enter a GitHub username and tick the repositories you want. It clones the missing ones and updates the rest.</p>
+      <div class="cta">
+        <a class="btn" href="#install" data-t="hero.install">Install</a>
+        <a href="https://github.com/alihaydarsucu/GitHubPuller" data-t="hero.source">Source on GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap demo" role="group" aria-labelledby="demo-note">
+    <div class="pane">
+      <div class="pane-head"><span data-t="demo.from">On GitHub</span></div>
+      <ul class="rows" id="rows"></ul>
+      <div class="pane-foot"><span id="demo-note" data-t="demo.note">Try it. These are sample repositories; nothing is downloaded.</span><button class="btn" id="pull" type="button"></button></div>
+    </div>
+    <svg class="wires" id="wires" viewBox="0 0 168 336" aria-hidden="true"></svg>
+    <div class="pane">
+      <div class="pane-head"><span data-t="demo.to">On your computer</span></div>
+      <ul class="tree" id="tree"></ul>
+      <div class="pane-foot" role="status" id="status"></div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="window">
+    <div class="wrap window">
+      <div>
+        <img class="l" src="screenshots/light.webp" width="1520" height="1536" loading="lazy" decoding="async" data-alt="shot" alt="The GitHub Puller window with seven repositories listed and three selected">
+        <img class="d" src="screenshots/dark.webp" width="1520" height="1536" loading="lazy" decoding="async" data-alt="shot" alt="The GitHub Puller window with seven repositories listed and three selected">
+      </div>
+      <div>
+        <h2 data-t="win.title">One window, and you keep the choices.</h2>
+        <dl>
+          <div><dt data-t="win.a">Clone or pull, decided for you</dt><dd data-t="win.a2">If the folder already has a checkout, it runs git pull there. If not, it clones.</dd></div>
+          <div><dt data-t="win.b">A branch for each repository</dt><dd data-t="win.b2">The default branch is preselected. Pick another one from the menu on the row.</dd></div>
+          <div><dt data-t="win.c">No name clashes</dt><dd data-t="win.c2">Your own repositories go straight into the folder. Ones from other owners go under the owner's name.</dd></div>
+          <div><dt data-t="win.d">Long lists stay manageable</dt><dd data-t="win.d2">Search by name or owner, show only public or private, then select everything you see.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="private" class="wrap token">
+    <h2 data-t="tok.title">Private repositories work too.</h2>
+    <div>
+      <p data-t="tok.a">Add a GitHub personal access token in Settings and your private repositories appear in the list.</p>
+      <p data-t="tok.b">The token is saved on your computer, in <code>~/.config/github-puller/config.json</code>, in a file only your user can read. It is sent to GitHub and nowhere else, and it is not written into the repositories you clone.</p>
+      <p><a href="https://github.com/settings/tokens" data-t="tok.link">Create a token on GitHub</a></p>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <div class="say">
+        <h2 data-t="ins.title">Install it on Linux</h2>
+        <p data-t="ins.need">You need GTK 4.10, libadwaita 1.5 and git. Debian 13, Ubuntu 24.04 and anything newer have them.</p>
+        <p><a href="https://github.com/alihaydarsucu/GitHubPuller#install" data-t="ins.manual">Install from a source checkout instead</a></p>
+      </div>
+      <div class="steps">
+        <div>
+          <h3 data-t="ins.a">Get the system packages</h3>
+          <p data-t="ins.a2">On Debian and Ubuntu. Other distributions have the same packages under other names.</p>
+          <div class="cmd"><code>sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3-venv make git curl</code><button type="button" data-copy></button></div>
+        </div>
+        <div>
+          <h3 data-t="ins.b">Install GitHub Puller</h3>
+          <p data-t="ins.b2">It installs for your user only and shows up in the application menu.</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | sh</code><button type="button" data-copy></button></div>
+        </div>
+        <div>
+          <h3 data-t="ins.c">Remove it</h3>
+          <p data-t="ins.c2">Your repositories and settings stay where they are.</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/alihaydarsucu/GitHubPuller/main/install.sh | sh -s -- --uninstall</code><button type="button" data-copy></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ali Haydar Sucu</span>
+    <a href="https://github.com/alihaydarsucu/GitHubPuller/releases" data-t="foot.releases">Release notes</a>
+    <a href="https://github.com/alihaydarsucu/GitHubPuller/issues" data-t="foot.issues">Report a problem</a>
+    <a href="https://github.com/alihaydarsucu/GitHubPuller/blob/main/LICENSE" data-t="foot.license">License</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var save = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  // English for static text lives in the HTML; only strings built by script are here.
+  var STR = {
+    en: {
+      theme: 'Switch between light and dark', copy: 'Copy', copied: 'Copied', pull: 'Pull {n} selected', none: 'Pull selected', again: 'Start over',
+      idle: 'Two repositories are already here.', busy: 'Pulling {r}', done: '{c} cloned, {p} updated.', cloned: 'cloned', pulled: 'updated', priv: 'Private', pub: 'Public'
+    },
+    tr: {
+      theme: 'Açık ve koyu tema arasında geç', copy: 'Kopyala', copied: 'Kopyalandı', pull: 'Seçili {n} repoyu çek', none: 'Seçilenleri çek', again: 'Baştan başla',
+      idle: 'İki repo zaten burada.', busy: '{r} çekiliyor', done: '{c} repo klonlandı, {p} repo güncellendi.', cloned: 'klonlandı', pulled: 'güncellendi', priv: 'Özel', pub: 'Herkese açık',
+      'nav.window': 'Uygulama', 'nav.private': 'Özel repolar', 'nav.install': 'Kurulum',
+      'hero.title': 'Tüm repolarını tek seferde çek.',
+      'hero.lead': 'GitHub Puller, Linux için küçük bir masaüstü uygulaması. GitHub kullanıcı adını yaz, istediğin repoları işaretle. Eksik olanları klonlar, diğerlerini günceller.',
+      'hero.install': 'Kur', 'hero.source': 'GitHub’daki kaynak kodu',
+      'demo.from': 'GitHub’da', 'demo.to': 'Bilgisayarında', 'demo.note': 'Dene. Bunlar örnek repolar, hiçbir şey indirilmez.',
+      'win.title': 'Tek pencere, seçimler sende.',
+      'win.a': 'Klon mu, pull mu, o karar verir', 'win.a2': 'Klasörde repo zaten varsa orada git pull çalıştırır. Yoksa klonlar.',
+      'win.b': 'Her repo için ayrı branch', 'win.b2': 'Varsayılan branch seçili gelir. Başkasını satırdaki menüden seçebilirsin.',
+      'win.c': 'İsimler çakışmaz', 'win.c2': 'Kendi repoların doğrudan klasöre iner. Başkalarının repoları, sahibinin adını taşıyan alt klasöre gider.',
+      'win.d': 'Uzun listeler de kolay', 'win.d2': 'Ada veya sahibine göre ara, yalnızca herkese açık ya da özel olanları göster, sonra gördüklerinin hepsini seç.',
+      'tok.title': 'Özel repolar da çalışır.',
+      'tok.a': 'Ayarlar’a bir GitHub kişisel erişim token’ı ekle, özel repoların da listede görünsün.',
+      'tok.b': 'Token bilgisayarında, <code>~/.config/github-puller/config.json</code> dosyasında durur ve bu dosyayı yalnızca senin kullanıcın okuyabilir. GitHub dışında hiçbir yere gönderilmez, klonladığın repolara da yazılmaz.',
+      'tok.link': 'GitHub’da token oluştur',
+      'ins.title': 'Linux’a kur', 'ins.need': 'GTK 4.10, libadwaita 1.5 ve git gerekiyor. Debian 13, Ubuntu 24.04 ve daha yeni sürümlerde hepsi var.',
+      'ins.manual': 'Bunun yerine kaynak koddan kur',
+      'ins.a': 'Sistem paketlerini kur', 'ins.a2': 'Debian ve Ubuntu için. Diğer dağıtımlarda aynı paketler başka adlarla bulunur.',
+      'ins.b': 'GitHub Puller’ı kur', 'ins.b2': 'Yalnızca senin kullanıcına kurulur ve uygulama menüsünde görünür.',
+      'ins.c': 'Kaldır', 'ins.c2': 'Repoların ve ayarların olduğu yerde kalır.',
+      'foot.releases': 'Sürüm notları', 'foot.issues': 'Sorun bildir', 'foot.license': 'Lisans',
+      shot: 'Yedi reponun listelendiği, üçünün seçili olduğu GitHub Puller penceresi'
+    }
+  };
+  document.querySelectorAll('[data-t]').forEach(function (el) { STR.en[el.dataset.t] = el.innerHTML; });
+  STR.en.shot = document.querySelector('[data-alt]').alt;
+  var t = function (k, v) {
+    var s = STR[root.lang][k] || STR.en[k];
+    for (var x in v || {}) s = s.replace('{' + x + '}', v[x]);
+    return s;
+  };
+
+  // Demo
+  var SAMPLE = [
+    { name: 'dotfiles', priv: true, here: true, on: true },
+    { name: 'blog', here: true, on: true },
+    { name: 'home-server', priv: true, on: true },
+    { name: 'recipes' },
+    { name: 'photo-sorter', on: true },
+    { name: 'notes-api', owner: 'acme', priv: true, branch: 'v2', on: true }
+  ];
+  var repos, state;
+  var FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2.5 3h8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg>';
+
+  (function drawWires() {
+    var s = '', mid = 168;
+    SAMPLE.forEach(function (r, i) {
+      var y = i * 56 + 28, d = 'M20 ' + y + 'H34L142 ' + mid;
+      s += '<path class="w" d="' + d + '"/><circle class="n" cx="20" cy="' + y + '" r="8"/><path class="run" d="' + d + '"/>';
+    });
+    $('wires').innerHTML = s + '<path class="w tip on" d="M128 ' + (mid - 20) + 'L148 ' + mid + 'L128 ' + (mid + 20) + '" style="stroke-linejoin:round"/>';
+  })();
+
+  function reset() {
+    repos = SAMPLE.map(function (r) { return Object.assign({ result: '' }, r); });
+    state = 'idle';
+    $('rows').innerHTML = repos.map(function (r, i) {
+      return '<li><label><input type="checkbox" data-i="' + i + '"' + (r.on ? ' checked' : '') + '><b>' + (r.owner ? '<i>' + r.owner + '/</i>' : '') + r.name + '</b><small></small></label></li>';
+    }).join('');
+    drawTree(); render();
+  }
+  function drawTree(latest) {
+    var li = function (r, cls) {
+      var fresh = r.result && r === latest ? (r.here ? ' done' : ' new') : '';
+      return '<li class="' + cls + fresh + '">' + FOLDER + r.name + (r.result ? '<em>' + t(r.result) + '</em>' : '') + '</li>';
+    };
+    var shown = repos.filter(function (r) { return r.here || r.result; });
+    var own = shown.filter(function (r) { return !r.owner; }), other = shown.filter(function (r) { return r.owner; });
+    $('tree').innerHTML = '<li>' + FOLDER + '~/Projects</li>' + own.map(function (r) { return li(r, 'sub'); }).join('') +
+      (other.length ? '<li class="sub">' + FOLDER + 'acme</li>' + other.map(function (r) { return li(r, 'sub sub2'); }).join('') : '');
+  }
+  function render(current) {
+    var picked = repos.filter(function (r) { return r.on; });
+    var b = $('pull');
+    b.textContent = state === 'done' ? t('again') : picked.length ? t('pull', { n: picked.length }) : t('none');
+    b.disabled = state === 'busy' || (state === 'idle' && !picked.length);
+    $('rows').querySelectorAll('li').forEach(function (li, i) {
+      li.querySelector('input').disabled = state !== 'idle';
+      li.querySelector('small').textContent = (repos[i].branch || 'main') + ' · ' + t(repos[i].priv ? 'priv' : 'pub');
+    });
+    $('wires').querySelectorAll('.w:not(.tip)').forEach(function (p, i) { p.classList.toggle('on', !!repos[i].on); });
+    $('wires').querySelectorAll('.n').forEach(function (p, i) { p.classList.toggle('on', !!repos[i].on); });
+    var count = function (k) { return repos.filter(function (r) { return r.result === k; }).length; };
+    $('status').textContent = state === 'idle' ? t('idle') : state === 'busy' ? t('busy', { r: current ? current.name : '' }) : t('done', { c: count('cloned'), p: count('pulled') });
+  }
+  $('rows').addEventListener('change', function (e) { repos[e.target.dataset.i].on = e.target.checked; render(); });
+  $('pull').addEventListener('click', function () {
+    if (state === 'done') return reset();
+    var queue = repos.filter(function (r) { return r.on; });
+    state = 'busy';
+    (function next() {
+      var r = queue.shift();
+      if (!r) { state = 'done'; return render(); }
+      render(r);
+      $('wires').querySelectorAll('.run')[repos.indexOf(r)].classList.add('go');
+      setTimeout(function () {
+        $('wires').querySelectorAll('.run').forEach(function (p) { p.classList.remove('go'); });
+        r.result = r.here ? 'pulled' : 'cloned';
+        drawTree(r); next();
+      }, 560);
+    })();
+  });
+
+  // Language, theme, copy
+  function applyLang() {
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-alt]').forEach(function (el) { el.alt = t('shot'); });
+    document.querySelectorAll('[data-copy]').forEach(function (el) { el.textContent = t('copy'); });
+    $('theme').setAttribute('aria-label', t('theme'));
+    $('lang').textContent = root.lang === 'tr' ? 'EN' : 'TR';
+    $('lang').setAttribute('aria-label', root.lang === 'tr' ? 'Switch to English' : 'Türkçeye geç');
+    if (repos) { drawTree(); render(); }
+  }
+  $('lang').onclick = function () { root.lang = root.lang === 'tr' ? 'en' : 'tr'; save('ghp-lang', root.lang); applyLang(); };
+  $('theme').onclick = function () { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; save('ghp-theme', root.dataset.theme); };
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function () {
+        b.textContent = t('copied');
+        setTimeout(function () { b.textContent = t('copy'); }, 1600);
+      });
+    };
+  });
+  reset(); applyLang();
+})();
+</script>
+</body>
+</html>
